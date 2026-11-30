@@ -1,0 +1,9 @@
+PASS: PORT=18765 and cloud-style command served /healthz
+PASS: /
+PASS: /style.css
+PASS: /app.js
+PASS: /api/examples
+PASS: demo 30
+PASS: recursion 120
+PASS: error Semantic error: undeclared y in main
+Local network smoke test only; not deployed to Render.

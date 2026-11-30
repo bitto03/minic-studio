@@ -1,0 +1,5 @@
+global square int function 1
+global main int function 0
+square x int parameter v1
+main i int local v4
+main total int local v6

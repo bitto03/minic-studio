@@ -1,0 +1,24 @@
+MiniC grammar (EBNF)
+program = function, {function};
+function = 'int', ID, '(', [params], ')', block;
+params = 'int', ID, {',', 'int', ID};
+block = '{', {statement}, '}';
+statement = 'int', ID, '=', expr, ';'
+          | ID, '=', expr, ';'
+          | 'print', expr, ';' | 'return', expr, ';'
+          | 'if', '(', expr, ')', block, ['else', block]
+          | 'while', '(', expr, ')', block;
+expr = equality;
+equality = comparison, {('==' | '!='), comparison};
+comparison = sum, {('<' | '>' | '<=' | '>='), sum};
+sum = product, {('+' | '-'), product};
+product = unary, {('*' | '/' | '%'), unary};
+unary = '-', unary | primary;
+primary = NUM | ID, ['(', [args], ')'] | '(', expr, ')';
+args = expr, {',', expr};
+ID = letter or underscore followed by word characters.
+NUM = one or more digits.
+Whitespace and // line comments are ignored.
+Semantic rules: unique function names, zero-parameter main,
+unique declarations per scope, declared variables, matching arity.
+All values are integers; fall-through returns zero; zero is false.

@@ -1,0 +1,3 @@
+global fact int function 1
+global main int function 0
+fact n int parameter v1

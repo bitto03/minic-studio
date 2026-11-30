@@ -1,0 +1,25 @@
+MINIC STUDIO | CSE 430
+=====================
+1. Install Python 3.9 or newer.
+2. Extract this ZIP and open MiniCompiler in VS Code.
+3. Windows: double-click run.bat, or type .\run.bat in PowerShell.
+   Linux/macOS: sh run.sh
+4. The script creates .venv automatically if necessary and launches the server.
+5. Open http://127.0.0.1:8000 in Chrome, Edge or Firefox if it does not open.
+6. Edit source code on the left, click Compile & Run and inspect the right panel.
+   Select Tokens, AST, Symbols, TAC, Assembly or Machine code to show each phase.
+7. Choose an example and click Load example to demonstrate recursion and errors.
+8. Stop the server with Ctrl+C in the terminal.
+
+If port 8000 is in use, use .venv\Scripts\python.exe web_app.py --port 8001
+on Windows, or .venv/bin/python web_app.py --port 8001 on Linux/macOS.
+
+Tests: .\test.bat (Windows) or sh test.sh (Linux/macOS).
+CLI is still available: python compiler.py examples/demo.mc --out build --run
+(use the virtual environment interpreter).
+
+For online deployment, follow DEPLOY_RENDER.md. The Render settings are already
+included; no Python source changes are needed. Local use works offline.
+Cloud hosting is intended for a limited classroom demo, not production.
+Input means MiniC source, not runtime stdin.
+The editable and PDF reports are in report/. Fill in your student information.

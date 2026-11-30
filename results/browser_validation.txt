@@ -1,0 +1,5 @@
+Validation of browser edition
+- HTTP GET /, /app.js, /style.css and /api/examples: HTTP 200.
+- POST /api/compile with int main(){print(42);} returned output 42.
+- JavaScript syntax checked using node --check.
+- Full Chromium UI test blocked by the managed browser URL policy. No browser screenshots were captured; visual and click-through verification on the student's own browser is still needed.

@@ -1,0 +1,33 @@
+test_demo (test_compiler.CompilerTests.test_demo) ... ok
+test_else (test_compiler.CompilerTests.test_else) ... ok
+test_invalid (test_compiler.CompilerTests.test_invalid) ... ok
+test_precedence (test_compiler.CompilerTests.test_precedence) ... ok
+test_recursion (test_compiler.CompilerTests.test_recursion) ... ok
+test_runtime_error (test_compiler.CompilerTests.test_runtime_error) ... ok
+test_scope (test_compiler.CompilerTests.test_scope) ... ok
+test_signed_division (test_compiler.CompilerTests.test_signed_division) ... ok
+test_busy (test_deployment.DeploymentTests.test_busy) ... 127.0.0.1 - - [30/Nov/2026 10:15:27] "POST /api/compile HTTP/1.1" 503 -
+127.0.0.1 - - [30/Nov/2026 10:15:27] "GET /healthz HTTP/1.1" 200 -
+ok
+test_dashboard_assets (test_deployment.DeploymentTests.test_dashboard_assets) ... 127.0.0.1 - - [30/Nov/2026 10:15:27] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [30/Nov/2026 10:15:27] "GET /style.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Nov/2026 10:15:27] "GET /app.js HTTP/1.1" 200 -
+ok
+test_health (test_deployment.DeploymentTests.test_health) ... 127.0.0.1 - - [30/Nov/2026 10:15:27] "GET /healthz HTTP/1.1" 200 -
+ok
+test_http_compile (test_deployment.DeploymentTests.test_http_compile) ... 127.0.0.1 - - [30/Nov/2026 10:15:27] "GET /api/examples HTTP/1.1" 200 -
+127.0.0.1 - - [30/Nov/2026 10:15:29] "POST /api/compile HTTP/1.1" 200 -
+127.0.0.1 - - [30/Nov/2026 10:15:30] "POST /api/compile HTTP/1.1" 200 -
+127.0.0.1 - - [30/Nov/2026 10:15:31] "POST /api/compile HTTP/1.1" 200 -
+ok
+test_compile_only (test_web.WebTests.test_compile_only) ... ok
+test_demo (test_web.WebTests.test_demo) ... ok
+test_empty (test_web.WebTests.test_empty) ... ok
+test_error (test_web.WebTests.test_error) ... ok
+test_infinite_loop (test_web.WebTests.test_infinite_loop) ... ok
+test_integer_limit (test_web.WebTests.test_integer_limit) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 7.823s
+
+OK
