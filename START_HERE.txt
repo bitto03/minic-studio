@@ -23,3 +23,9 @@ included; no Python source changes are needed. Local use works offline.
 Cloud hosting is intended for a limited classroom demo, not production.
 Input means MiniC source, not runtime stdin.
 The editable and PDF reports are in report/. Fill in your student information.
+
+
+MULTIPLE SYNTAX ERRORS
+The parser now uses panic-mode recovery to report more than one syntax
+error in the same compile. The dashboard lists each detected error with
+its line number. See MULTIPLE_SYNTAX_ERRORS_FIX.md for a test example.

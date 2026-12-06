@@ -436,3 +436,9 @@ code {
         display: none;
     }
 }
+
+/* Mark the compiler phase where parsing stopped. */
+.phase.failed {
+    border-color: var(--bad);
+    color: var(--bad);
+}

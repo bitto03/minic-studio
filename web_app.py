@@ -60,7 +60,7 @@ class Handler(BaseHTTPRequestHandler):
             name, mime = FILES[self.path]
             self.send_data(200, (ROOT / 'web' / name).read_bytes(), mime)
         elif self.path == '/api/examples':
-            names = ('demo', 'recursion', 'error')
+            names = ('demo', 'recursion', 'error', 'multiple_syntax_errors')
             self.reply(200, {n: (ROOT / 'examples' / (n + '.mc')).read_text(encoding='utf-8') for n in names})
         else:
             self.reply(404, {'error': 'Not found'})

@@ -20,7 +20,12 @@ function show(){
   }
   $('output').textContent=value;
   $('tabs').querySelectorAll('button').forEach(b=>{b.classList.toggle('active',b.dataset.key===current);b.setAttribute('aria-pressed',b.dataset.key===current);});
-  $('pipeline').querySelectorAll('.phase').forEach(b=>b.classList.toggle('done',!!(b.dataset.key==='output'?result?.ok&&result.return_value!==undefined:result?.phases?.[b.dataset.key])));
+  $('pipeline').querySelectorAll('.phase').forEach(b=>{
+    const failed = result?.failed_phase === b.dataset.key;
+    const done = !!(b.dataset.key==='output' ? result?.ok&&result.return_value!==undefined : result?.phases?.[b.dataset.key]);
+    b.classList.toggle('failed', failed);
+    b.classList.toggle('done', done && !failed);
+  });
 }
 for(const [key,name] of views){const b=document.createElement('button');b.textContent=name;b.dataset.key=key;b.onclick=()=>{current=key;show();};$('tabs').append(b);}
 for(const [i,[key,name]] of stages.entries()){const b=document.createElement('div');b.className='phase';b.dataset.key=key;const n=document.createElement('b');n.textContent=String(i+1).padStart(2,'0');b.append(n,document.createTextNode(name));$('pipeline').append(b);}
@@ -39,7 +44,7 @@ async function compile(execute){
   if(busy)return;busy=true;result=null;current='output';show();status('Compiling…');
   const start=performance.now();const submitted=source.value;
   for(const id of ['run','compile','load','reset'])$(id).disabled=true;source.readOnly=true;
-  try{const response=await fetch('/api/compile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({source:submitted,execute})});result=await response.json();status(result.ok?(execute?'Run complete':'Compiled'):'Error',!result.ok);}
+  try{const response=await fetch('/api/compile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({source:submitted,execute})});result=await response.json();status(result.ok?(execute?'Run complete':'Compiled'):(result.errors?.length?`${result.errors.length} syntax errors`:'Error'),!result.ok);}
   catch{result={ok:false,error:'Cannot reach the local server. Restart run.bat or run.sh.',phases:{}};status('Connection error',true);}
   finally{busy=false;source.readOnly=false;for(const id of ['run','compile','load','reset'])$(id).disabled=false;$('resultinfo').textContent=`${Math.round(performance.now()-start)} ms · ${Object.keys(result.phases||{}).length}/6 compilation outputs`;show();}
 }

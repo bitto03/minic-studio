@@ -49,7 +49,10 @@ Source -> lexer -> parser/AST -> semantic checks and symbol table + TAC -> assem
 - output.txt: printed values and main return value
 
 ## Language
-Initialized int declarations, assignments, arithmetic, relational/equality operators, if/else, while, functions, recursion, return, print, nested scopes and // comments. No floats, arrays, strings, globals, for loops or logical AND/OR. Arbitrary precision integers; division truncates toward zero. CLI runtime limit: 100,000 instructions; web limits are listed above. Lexical/syntax errors include lines; semantic errors identify names but not lines.
+Initialized int declarations, assignments, arithmetic, relational/equality operators, if/else, while, functions, recursion, return, print, nested scopes and // comments. No floats, arrays, strings, globals, for loops or logical AND/OR. Arbitrary precision integers; division truncates toward zero. CLI runtime limit: 100,000 instructions; web limits are listed above. Lexical errors stop at the first invalid character. Syntax analysis uses panic-mode recovery to report multiple syntax errors with line numbers in one compile; semantic errors currently stop at the first semantic error and identify names but not source lines.
+
+## Syntax error recovery
+The parser uses panic-mode recovery: after a syntax error it synchronizes at a semicolon, closing brace, EOF, or the start of the next statement, then continues to find additional syntax errors. The dashboard displays the count and numbered list of syntax errors. See [MULTIPLE_SYNTAX_ERRORS_FIX.md](MULTIPLE_SYNTAX_ERRORS_FIX.md) for an example and implementation notes. Semantic and lexical error recovery are separate future improvements.
 
 ## Demonstration
 1. Explain examples/demo.mc: sum of squares = 30.

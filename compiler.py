@@ -31,8 +31,18 @@ def lex(source):
 
 
 class Parser:
+    """Recursive-descent parser with panic-mode syntax-error recovery.
+
+    When a statement contains a syntax error, the parser records it and
+    synchronizes at a semicolon, closing brace, or the start of the next
+    statement. This lets it report more than one syntax error per compile.
+    """
+
+    STATEMENT_STARTERS = {'int', 'ID', 'print', 'return', 'if', 'while'}
+
     def __init__(self, tokens):
         self.tokens, self.i = tokens, 0
+        self.errors = []
 
     def at(self, kind):
         return self.tokens[self.i][0] == kind
@@ -40,37 +50,117 @@ class Parser:
     def take(self, kind):
         t = self.tokens[self.i]
         if not self.at(kind):
-            raise CompileError(f'Syntax error, line {t[2]}: expected {kind}, got {t[0]}')
+            # A missing semicolon is discovered when the parser reaches the
+            # next statement or closing brace. Report the location of the
+            # preceding statement (where the semicolon belongs), while also
+            # showing the line of the token that exposed the problem.
+            sync_tokens = self.STATEMENT_STARTERS | {'}', 'EOF', 'else'}
+            if kind == ';' and t[0] in sync_tokens and self.i > 0:
+                previous = self.tokens[self.i - 1]
+                raise CompileError(
+                    f'Syntax error, line {previous[2]}: expected ; before '
+                    f'{t[0]} (found on line {t[2]})'
+                )
+            raise CompileError(
+                f'Syntax error, line {t[2]}: expected {kind}, got {t[0]}'
+            )
         self.i += 1
         return t[1]
+
+    def error_report(self):
+        """Return all syntax errors in a readable, numbered form."""
+        heading = f'{len(self.errors)} syntax error(s) found:'
+        details = '\n'.join(
+            f'{number}. {message}'
+            for number, message in enumerate(self.errors, start=1)
+        )
+        return heading + ('\n' + details if details else '')
+
+    def synchronize_statement(self):
+        """Skip invalid input to a safe statement boundary.
+
+        A semicolon is consumed. A closing brace, EOF, or a new statement
+        starter is left untouched so the surrounding block can continue.
+        """
+        if self.at(';'):
+            self.i += 1
+            return
+
+        if self.at('}') or self.at('EOF') or self.tokens[self.i][0] in self.STATEMENT_STARTERS:
+            return
+
+        while not self.at('EOF'):
+            kind = self.tokens[self.i][0]
+            if kind == ';':
+                self.i += 1
+                return
+            if kind == '}' or kind in self.STATEMENT_STARTERS:
+                return
+            self.i += 1
+
+    def synchronize_function(self):
+        """After a malformed function header, seek the next top-level int."""
+        while not self.at('EOF') and not self.at('int'):
+            self.i += 1
 
     def program(self):
         functions = []
         while not self.at('EOF'):
-            self.take('int')
-            name = self.take('ID')
-            self.take('(')
-            params = []
-            if not self.at(')'):
-                while True:
-                    self.take('int')
-                    params.append(self.take('ID'))
-                    if not self.at(','):
-                        break
-                    self.take(',')
-            self.take(')')
-            functions.append(('function', name, params, self.block()))
+            before = self.i
+            try:
+                self.take('int')
+                name = self.take('ID')
+                self.take('(')
+                params = []
+                if not self.at(')'):
+                    while True:
+                        self.take('int')
+                        params.append(self.take('ID'))
+                        if not self.at(','):
+                            break
+                        self.take(',')
+                self.take(')')
+                functions.append(('function', name, params, self.block()))
+            except CompileError as exc:
+                self.errors.append(str(exc))
+                self.synchronize_function()
+
+            # Safety guard: every recovery path must make progress.
+            if self.i == before and not self.at('EOF'):
+                self.i += 1
         return functions
 
     def block(self):
         self.take('{')
         body = []
-        while not self.at('}'):
-            body.append(self.statement())
-        self.take('}')
+        while not self.at('}') and not self.at('EOF'):
+            before = self.i
+            node = self.statement()
+            if node is not None:
+                body.append(node)
+            # Safety guard in case a future recovery path makes no progress.
+            if self.i == before and not self.at('EOF'):
+                self.i += 1
+
+        if self.at('}'):
+            self.take('}')
+        else:
+            t = self.tokens[self.i]
+            self.errors.append(
+                f'Syntax error, line {t[2]}: expected }}, got {t[0]}'
+            )
         return body
 
     def statement(self):
+        """Parse one statement; recover and continue after syntax errors."""
+        try:
+            return self._statement()
+        except CompileError as exc:
+            self.errors.append(str(exc))
+            self.synchronize_statement()
+            return None
+
+    def _statement(self):
         if self.at('int'):
             self.take('int')
             name = self.take('ID')
@@ -98,7 +188,9 @@ class Parser:
             return (k, cond, body, other)
         else:
             t = self.tokens[self.i]
-            raise CompileError(f'Syntax error, line {t[2]}: invalid statement {t[1]!r}')
+            raise CompileError(
+                f'Syntax error, line {t[2]}: invalid statement {t[1]!r}'
+            )
         self.take(';')
         return node
 
@@ -333,7 +425,10 @@ def run(machine, limit=100000, max_bits=None):
 
 def compile_source(source):
     tokens = lex(source)
-    ast = Parser(tokens).program()
+    parser = Parser(tokens)
+    ast = parser.program()
+    if parser.errors:
+        raise CompileError(parser.error_report())
     g = Generator(ast)
     tac = g.generate()
     asm = assembly(tac)

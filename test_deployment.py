@@ -45,6 +45,9 @@ class DeploymentTests(unittest.TestCase):
         self.assertEqual(self.post(examples['demo'])['output'], '30')
         self.assertEqual(self.post(examples['recursion'])['output'], '120')
         self.assertFalse(self.post(examples['error'])['ok'])
+        multi_error = self.post(examples['multiple_syntax_errors'])
+        self.assertFalse(multi_error['ok'])
+        self.assertEqual(len(multi_error['errors']), 2)
 
     def test_busy(self):
         WORKER_SLOTS.acquire()

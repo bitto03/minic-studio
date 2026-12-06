@@ -13,7 +13,22 @@ def process(source, execute=True):
         tokens = lex(source)
         phases['tokens'] = rows([('KIND', 'LEXEME', 'LINE')] + tokens)
         stage = 'Syntax analysis'
-        ast = Parser(tokens).program()
+        parser = Parser(tokens)
+        ast = parser.program()
+        if parser.errors:
+            phases['ast'] = (
+                'AST generation stopped because syntax errors were found.\n'
+                'Recovered partial AST (for debugging only):\n\n' +
+                json.dumps(ast, indent=2)
+            )
+            return {
+                'ok': False,
+                'stage': stage,
+                'failed_phase': 'ast',
+                'errors': parser.errors,
+                'error': parser.error_report(),
+                'phases': phases,
+            }
         phases['ast'] = json.dumps(ast, indent=2)
         stage = 'Semantic analysis / intermediate code'
         generator = Generator(ast)
